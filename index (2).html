@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vonex 12-Month Revenue & Cost Projection</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      background: #f8f9fa; 
+      color: #1a1a1a; 
+    }
+    .container { 
+      max-width: 900px; 
+      margin: 0 auto; 
+      padding: 20px; 
+    }
+    h1 { 
+      font-size: 24px; 
+      font-weight: 600; 
+      margin-bottom: 6px; 
+      color: #0f4c8f; 
+    }
+    .subtitle { 
+      font-size: 13px; 
+      color: #666; 
+      margin-bottom: 20px; 
+    }
+    .section { 
+      background: white; 
+      border: 1px solid #e0e0e0; 
+      border-radius: 8px; 
+      padding: 20px; 
+      margin-bottom: 20px; 
+    }
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 768px) {
+      .inputs-grid { grid-template-columns: 1fr; }
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .input-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    .input-group input[type="range"] {
+      width: 100%;
+      padding: 0;
+      border: none;
+      cursor: pointer;
+      height: 6px;
+      border-radius: 3px;
+      background: #ddd;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .input-group input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f4c8f;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .input-group input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f4c8f;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .input-group input[type="range"]::-webkit-slider-thumb:hover {
+      background: #0d3d72;
+    }
+    .input-group input[type="range"]::-moz-range-thumb:hover {
+      background: #0d3d72;
+    }
+    .input-group .help {
+      font-size: 11px;
+      color: #999;
+      margin-top: 2px;
+      font-style: italic;
+    }
+    .chart-container {
+      position: relative;
+      height: 350px;
+      background: #fafafa;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 20px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+    @media (max-width: 600px) {
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .metric-card {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+    .metric-card .label {
+      font-size: 11px;
+      color: #666;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .metric-card .value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f4c8f;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      color: #999;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>12-Month Revenue & Cost Projection</h1>
+    <p class="subtitle">Vonex TCAP Platform — adjust inputs below to see your scenario</p>
+
+    <div class="section">
+      <div class="inputs-grid">
+        <div class="input-group">
+          <label>DID cost: $<span id="didCostDisplay">1.00</span>/mo</label>
+          <div class="help">PingCo wholesale cost (fixed)</div>
+        </div>
+        <div class="input-group">
+          <label>Retail price: $<span id="retailPriceDisplay">10</span>/mo</label>
+          <input type="range" id="retailPrice" value="10" min="5" max="50" step="1">
+          <div class="help">What direct customers pay</div>
+        </div>
+        <div class="input-group">
+          <label>Reseller buy price: $<span id="resellerPriceDisplay">5</span>/mo</label>
+          <input type="range" id="resellerPrice" value="5" min="1" max="30" step="0.5">
+          <div class="help">What resellers pay Vonex</div>
+        </div>
+        <div class="input-group">
+          <label>Reseller mix: <span id="resellerMixDisplay">40</span>%</label>
+          <input type="range" id="resellerMix" value="40" min="0" max="100" step="5">
+          <div class="help">% of DIDs via resellers</div>
+        </div>
+        <div class="input-group">
+          <label>Month 3 DIDs: <span id="m3DidsDisplay">250</span></label>
+          <input type="range" id="m3Dids" value="250" min="50" max="2000" step="50">
+          <div class="help">End of commit-free runway</div>
+        </div>
+        <div class="input-group">
+          <label>Monthly ramp: <span id="rampRateDisplay">20</span>%</label>
+          <input type="range" id="rampRate" value="20" min="5" max="50" step="1">
+          <div class="help">Growth rate (M3 onwards)</div>
+        </div>
+        <div class="input-group">
+          <label>Calling plan cost: $<span id="callingPlanCostDisplay">0.50</span>/mo</label>
+          <input type="range" id="callingPlanCost" value="0.50" min="0" max="5" step="0.1">
+          <div class="help">Cost per DID for calling plans</div>
+        </div>
+        <div class="input-group">
+          <label>Setup cost: $<span id="setupCostDisplay">15000</span></label>
+          <div class="help">SIP peering, SBC, training, onboarding (fixed)</div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="label">Breakeven month</div>
+          <div class="value" id="breakeven">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="label">Month 12 margin %</div>
+          <div class="value" id="margin12">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="label">Year 1 net</div>
+          <div class="value" id="year1Net">—</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="projectionChart"></canvas>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Adjust inputs above to model your scenario. Chart updates in real-time.</p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    const inputs = {
+      retailPrice: document.getElementById('retailPrice'),
+      resellerPrice: document.getElementById('resellerPrice'),
+      resellerMix: document.getElementById('resellerMix'),
+      m3Dids: document.getElementById('m3Dids'),
+      rampRate: document.getElementById('rampRate'),
+      callingPlanCost: document.getElementById('callingPlanCost'),
+    };
+
+    const displays = {
+      retailPrice: document.getElementById('retailPriceDisplay'),
+      resellerPrice: document.getElementById('resellerPriceDisplay'),
+      resellerMix: document.getElementById('resellerMixDisplay'),
+      m3Dids: document.getElementById('m3DidsDisplay'),
+      rampRate: document.getElementById('rampRateDisplay'),
+      callingPlanCost: document.getElementById('callingPlanCostDisplay'),
+    };
+
+    // Fixed values (not slideable)
+    const didCost = 1;
+    const setupCost = 15000;
+
+    // Update display values when sliders change
+    inputs.retailPrice.addEventListener('input', () => {
+      displays.retailPrice.textContent = inputs.retailPrice.value;
+      calculate();
+    });
+    inputs.resellerPrice.addEventListener('input', () => {
+      displays.resellerPrice.textContent = inputs.resellerPrice.value;
+      calculate();
+    });
+    inputs.resellerMix.addEventListener('input', () => {
+      displays.resellerMix.textContent = inputs.resellerMix.value;
+      calculate();
+    });
+    inputs.m3Dids.addEventListener('input', () => {
+      displays.m3Dids.textContent = inputs.m3Dids.value;
+      calculate();
+    });
+    inputs.rampRate.addEventListener('input', () => {
+      displays.rampRate.textContent = inputs.rampRate.value;
+      calculate();
+    });
+    inputs.callingPlanCost.addEventListener('input', () => {
+      displays.callingPlanCost.textContent = parseFloat(inputs.callingPlanCost.value).toFixed(2);
+      calculate();
+    });
+
+    let chart = null;
+
+    function formatCurrency(num) {
+      return '$' + Math.round(num).toLocaleString();
+    }
+
+    function calculate() {
+      const retailPrice = parseFloat(inputs.retailPrice.value) || 10;
+      const resellerPrice = parseFloat(inputs.resellerPrice.value) || 5;
+      const resellerMix = parseFloat(inputs.resellerMix.value) / 100 || 0.4;
+      const m3 = parseInt(inputs.m3Dids.value) || 250;
+      const ramp = parseFloat(inputs.rampRate.value) / 100 || 0.2;
+      const callingPlanCost = parseFloat(inputs.callingPlanCost.value) || 0.50;
+
+      const platformCost = 2000; // Monthly base platform fee
+      const didIncluded = 500;   // DIDs included in base fee
+
+      const months = [];
+      let cumulative = -setupCost;
+      let breakEvenMonth = null;
+
+      // Months 0–2: commit-free (no platform fees)
+      for (let i = 0; i < 3; i++) {
+        const dids = m3;
+        const directDids = Math.round(dids * (1 - resellerMix));
+        const resellerDids = dids - directDids;
+        
+        const directRevenue = directDids * retailPrice;
+        const resellerRevenue = resellerDids * resellerPrice;
+        const revenue = directRevenue + resellerRevenue;
+        
+        const didExpense = dids * didCost;
+        const callingPlanExpense = dids * callingPlanCost;
+        const cost = didExpense + callingPlanExpense;
+        const margin = revenue - cost;
+        cumulative += margin;
+
+        months.push({ month: i + 1, revenue, cost });
+      }
+
+      // Months 3–12: platform fees begin, ramp continues
+      for (let i = 3; i < 12; i++) {
+        const dids = Math.round(m3 * Math.pow(1 + ramp, i - 2));
+        const directDids = Math.round(dids * (1 - resellerMix));
+        const resellerDids = dids - directDids;
+        
+        const directRevenue = directDids * retailPrice;
+        const resellerRevenue = resellerDids * resellerPrice;
+        const revenue = directRevenue + resellerRevenue;
+
+        // Total costs: DID cost + calling plan + platform fee
+        const didExpense = dids * didCost;
+        const callingPlanExpense = dids * callingPlanCost;
+        const extra = Math.max(0, dids - didIncluded);
+        const platformExpense = platformCost + extra;
+        const cost = didExpense + callingPlanExpense + platformExpense;
+        const margin = revenue - cost;
+        cumulative += margin;
+
+        if (breakEvenMonth === null && cumulative >= 0) {
+          breakEvenMonth = i + 1;
+        }
+
+        months.push({ month: i + 1, revenue, cost });
+      }
+
+      const m12 = months[11];
+      const totalRevenue = months.reduce((sum, m) => sum + m.revenue, 0);
+      const totalCost = months.reduce((sum, m) => sum + m.cost, 0);
+      const netMargin = totalRevenue - totalCost - setupCost;
+      const m12MarginPct = m12.revenue > 0 ? Math.round(((m12.revenue - m12.cost) / m12.revenue) * 100) : 0;
+
+      document.getElementById('breakeven').textContent = breakEvenMonth ? 'M' + breakEvenMonth : 'N/A';
+      document.getElementById('margin12').textContent = m12MarginPct + '%';
+      document.getElementById('year1Net').textContent = formatCurrency(netMargin);
+
+      const chartData = {
+        labels: months.map(m => 'M' + m.month),
+        datasets: [
+          { 
+            label: 'Revenue', 
+            data: months.map(m => m.revenue), 
+            borderColor: '#0f4c8f', 
+            backgroundColor: 'rgba(15, 76, 143, 0.08)', 
+            borderWidth: 2.5, 
+            tension: 0.3, 
+            fill: true, 
+            yAxisID: 'y' 
+          },
+          { 
+            label: 'Total costs (DID + calling plan + platform)', 
+            data: months.map(m => m.cost), 
+            borderColor: '#c41e1e', 
+            backgroundColor: 'transparent', 
+            borderWidth: 2, 
+            borderDash: [5, 3], 
+            tension: 0.3, 
+            yAxisID: 'y' 
+          },
+        ],
+      };
+
+      if (chart) chart.destroy();
+
+      chart = new Chart(document.getElementById('projectionChart'), {
+        type: 'line',
+        data: chartData,
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false, 
+          interaction: { mode: 'index', intersect: false }, 
+          scales: { 
+            y: { 
+              type: 'linear', 
+              display: true, 
+              ticks: { callback: (v) => '$' + (v / 1000).toFixed(0) + 'K' } 
+            } 
+          }, 
+          plugins: { 
+            legend: { display: true, position: 'top' },
+            tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ': $' + Math.round(ctx.parsed.y).toLocaleString() } } 
+          } 
+        },
+      });
+    }
+
+    // Initial calculation
+    calculate();
+  </script>
+</body>
+</html>
